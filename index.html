@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Repertexo - ENEM</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+padding:20px;
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+}
+
+.info{
+text-align:center;
+margin-bottom:20px;
+}
+
+.board{
+max-width:900px;
+margin:auto;
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+}
+
+.card{
+background:#1e293b;
+height:110px;
+border-radius:10px;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:10px;
+cursor:pointer;
+transition:.2s;
+font-weight:bold;
+}
+
+.card:hover{
+transform:scale(1.03);
+}
+
+.selected{
+background:#7c3aed;
+}
+
+.correct{
+background:#16a34a !important;
+cursor:default;
+}
+
+button{
+display:block;
+margin:20px auto;
+padding:10px 20px;
+border:none;
+border-radius:8px;
+background:#7c3aed;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+#message{
+text-align:center;
+margin-top:10px;
+font-size:18px;
+}
+
+#groups{
+max-width:900px;
+margin:20px auto;
+}
+
+.group{
+padding:15px;
+margin-bottom:10px;
+border-radius:10px;
+font-weight:bold;
+}
+
+.group p{
+font-weight:normal;
+margin-top:5px;
+}
+</style>
+</head>
+<body>
+
+<h1>📚 Repertexo ENEM</h1>
+
+<div class="info">
+Tentativas: <span id="attempts">0</span>
+</div>
+
+<div id="board" class="board"></div>
+
+<button onclick="checkGroup()">
+Verificar Grupo
+</button>
+
+<div id="message"></div>
+
+<div id="groups"></div>
+
+<script>
+
+const groups = [
+
+{
+name:"Vigilância e Controle Social",
+explanation:"Pode ser usado em temas sobre privacidade digital, monitoramento e tecnologia.",
+items:[
+"1984",
+"Foucault",
+"Panoptismo",
+"Vigilância"
+]
+},
+
+{
+name:"Racismo Linguístico",
+explanation:"Útil para temas sobre preconceito, língua e inclusão social.",
+items:[
+"Lélia Gonzalez",
+"Pretoguês",
+"Variação Linguística",
+"Preconceito"
+]
+},
+
+{
+name:"Consumismo",
+explanation:"Aplicável em temas ambientais e sociedade de consumo.",
+items:[
+"Wall-E",
+"Consumo",
+"Lixo Eletrônico",
+"Obsolescência"
+]
+},
+
+{
+name:"Modernismo",
+explanation:"Repertório literário frequentemente associado ao ENEM.",
+items:[
+"Manuel Bandeira",
+"Poema",
+"Modernismo",
+"Liberdade Formal"
+]
+}
+
+];
+
+let attempts = 0;
+let foundGroups = 0;
+
+const allCards = groups.flatMap(g => g.items);
+
+shuffle(allCards);
+
+const board = document.getElementById("board");
+
+allCards.forEach(item=>{
+
+const card = document.createElement("div");
+
+card.classList.add("card");
+
+card.textContent = item;
+
+card.dataset.value = item;
+
+card.onclick = ()=>{
+
+if(card.classList.contains("correct"))
+return;
+
+card.classList.toggle("selected");
+
+};
+
+board.appendChild(card);
+
+});
+
+function checkGroup(){
+
+const selected =
+[...document.querySelectorAll(".selected")];
+
+if(selected.length !== 4){
+
+showMessage(
+"Selecione exatamente 4 cartas."
+);
+
+return;
+}
+
+attempts++;
+
+document.getElementById("attempts")
+.textContent = attempts;
+
+const values =
+selected.map(c=>c.dataset.value);
+
+let matched = null;
+
+groups.forEach(group=>{
+
+const correct =
+group.items.every(item=>
+values.includes(item)
+);
+
+if(correct)
+matched = group;
+
+});
+
+if(matched){
+
+selected.forEach(card=>{
+
+card.classList.remove("selected");
+card.classList.add("correct");
+
+});
+
+showMessage(
+"✅ Grupo encontrado!"
+);
+
+showGroup(matched);
+
+foundGroups++;
+
+if(foundGroups === 4){
+
+showMessage(
+"🎉 Você completou o desafio!"
+);
+
+}
+
+}else{
+
+selected.forEach(card=>
+card.classList.remove("selected")
+);
+
+showMessage(
+"❌ Grupo incorreto."
+);
+
+}
+
+}
+
+function showGroup(group){
+
+const div =
+document.createElement("div");
+
+div.classList.add("group");
+
+div.style.background =
+randomColor();
+
+div.innerHTML = `
+<h3>${group.name}</h3>
+<p>${group.explanation}</p>
+`;
+
+document
+.getElementById("groups")
+.appendChild(div);
+
+}
+
+function showMessage(text){
+
+document
+.getElementById("message")
+.textContent = text;
+
+}
+
+function shuffle(array){
+
+for(
+let i=array.length-1;
+i>0;
+i--
+){
+
+const j =
+Math.floor(
+Math.random()*(i+1)
+);
+
+[array[i],array[j]]
+=
+[array[j],array[i]];
+
+}
+
+}
+
+function randomColor(){
+
+const colors = [
+"#6d28d9",
+"#2563eb",
+"#dc2626",
+"#059669"
+];
+
+return colors[
+Math.floor(
+Math.random()*colors.length
+)
+];
+
+}
+
+</script>
+
+</body>
+</html>
